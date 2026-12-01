@@ -1,336 +1,321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ふたりの生活費</title>
 <style>
   :root {
-    --bg: #fbf6ef;
+    --bg: #f3f1fb;
+    --bg2: #eaf5fb;
     --card: #ffffff;
-    --ink: #4a3b33;
-    --sub: #8c7a6e;
-    --line: #eadfd3;
-    --accent: #d9825b;
-    --accent-soft: #f7e4d8;
-    --a: #e0896a;
-    --a-soft: #fbe6dd;
-    --b: #6fa58c;
-    --b-soft: #e1f0e8;
-    --half: #c9a86a;
-    --radius: 16px;
+    --ink: #3d3a5c;
+    --muted: #8a86a8;
+    --line: #e4e1f3;
+    --a: #9b7fd4;
+    --a-soft: #ece5fa;
+    --b: #5ea9d6;
+    --b-soft: #e0f0fa;
+    --both: #8c9ef0;
+    --both-soft: #e8ecfd;
+    --shadow: rgba(90, 80, 160, .10);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1f1e2e; --bg2: #1b2430; --card: #2a2940; --ink: #ece9fb; --muted: #a9a5c6; --line: #3c3a58;
+      --a-soft: #3d3460; --b-soft: #26405a; --both-soft: #343c66; --shadow: rgba(0, 0, 0, .25);
+    }
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
+    margin: 0; background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%); min-height: 100vh; background-color: var(--bg); color: var(--ink);
+    font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Rounded Mplus 1c", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+    line-height: 1.6; -webkit-text-size-adjust: 100%;
   }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px 64px; }
   header { text-align: center; margin-bottom: 20px; }
-  header h1 { font-size: 1.5rem; margin: 0 0 4px; letter-spacing: .04em; }
-  header h1 span { color: var(--accent); }
-  header p { margin: 0; color: var(--sub); font-size: .9rem; }
+  header .logo { font-size: 34px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; letter-spacing: .04em; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
 
-  .tabs {
-    display: flex; background: var(--accent-soft); border-radius: 999px;
-    padding: 4px; margin-bottom: 20px;
-  }
+  .tabs { display: flex; background: var(--line); border-radius: 999px; padding: 4px; margin-bottom: 18px; }
   .tabs button {
-    flex: 1; border: 0; background: transparent; padding: 10px 8px;
-    border-radius: 999px; font: inherit; font-weight: 600; color: var(--sub);
-    cursor: pointer; transition: background .2s, color .2s;
+    flex: 1; border: 0; background: transparent; color: var(--muted); padding: 10px 8px;
+    border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s;
   }
-  .tabs button.active { background: var(--card); color: var(--accent); box-shadow: 0 2px 6px rgba(150,100,70,.12); }
+  .tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px var(--shadow); }
 
-  .card {
-    background: var(--card); border-radius: var(--radius); padding: 18px 16px;
-    margin-bottom: 16px; box-shadow: 0 2px 10px rgba(150,100,70,.07);
-  }
-  .card h2 { font-size: 1rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-  .card h2 .num {
-    display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-    background: var(--accent-soft); color: var(--accent); font-size: .8rem;
-  }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 14px var(--shadow); }
+  .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 6px; }
+  .hint { color: var(--muted); font-size: 12px; margin: -6px 0 12px; }
 
-  .people { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .person { border-radius: 12px; padding: 12px; }
+  .people { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .person { border-radius: 14px; padding: 12px; }
   .person.a { background: var(--a-soft); }
   .person.b { background: var(--b-soft); }
-  label.field { display: block; font-size: .8rem; color: var(--sub); margin-bottom: 8px; }
-  label.field:last-child { margin-bottom: 0; }
-  input, select {
-    width: 100%; font: inherit; color: var(--ink); padding: 8px 10px;
-    border: 1px solid var(--line); border-radius: 10px; background: #fff;
-    margin-top: 2px;
+  .person label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .person .income { display: none; margin-top: 8px; }
+  .mode1 .person .income { display: block; }
+
+  input {
+    width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; font-size: 16px; outline: none; min-width: 0;
   }
-  input:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  input:focus { border-color: var(--both); }
   .yen { position: relative; }
-  .yen input { padding-right: 28px; text-align: right; }
-  .yen::after { content: "円"; position: absolute; right: 10px; top: 50%; transform: translateY(-40%); color: var(--sub); font-size: .85rem; pointer-events: none; }
+  .yen input { padding-left: 24px; text-align: right; }
+  .yen::before { content: "¥"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
 
   .items { display: flex; flex-direction: column; gap: 8px; }
-  .item {
-    display: grid; grid-template-columns: 1fr 120px 32px; gap: 8px; align-items: center;
+  .item { display: grid; grid-template-columns: 1fr 120px 32px; gap: 6px; align-items: center; }
+  .mode2 .item { grid-template-columns: 1fr 110px 32px; grid-template-areas: "n m x" "o o o"; row-gap: 6px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+  .mode2 .item .n { grid-area: n; } .mode2 .item .yen { grid-area: m; } .mode2 .item .x { grid-area: x; } .mode2 .item .owner { grid-area: o; }
+  .owner { display: none; gap: 6px; }
+  .mode2 .owner { display: flex; }
+  .owner button {
+    flex: 1; border: 1.5px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 5px 4px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .mode2 .item { grid-template-columns: 1fr 110px 92px 32px; }
-  .item select { display: none; padding: 8px 6px; }
-  .mode2 .item select { display: block; }
-  .item select.who-a { background: var(--a-soft); border-color: var(--a-soft); }
-  .item select.who-b { background: var(--b-soft); border-color: var(--b-soft); }
-  .item select.who-half { background: #f6efdf; border-color: #f6efdf; }
-  .del {
-    width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent;
-    color: var(--sub); font-size: 1.1rem; cursor: pointer;
-  }
-  .del:hover { background: var(--accent-soft); color: var(--accent); }
+  .owner button.on.a { background: var(--a); border-color: var(--a); color: #fff; }
+  .owner button.on.b { background: var(--b); border-color: var(--b); color: #fff; }
+  .owner button.on.both { background: var(--both); border-color: var(--both); color: #fff; }
+  .x { border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; border-radius: 8px; height: 32px; }
+  .x:hover { background: var(--line); }
   .add {
-    margin-top: 10px; width: 100%; border: 1.5px dashed var(--line); background: transparent;
-    padding: 10px; border-radius: 12px; font: inherit; color: var(--sub); cursor: pointer;
+    width: 100%; margin-top: 12px; border: 1.5px dashed var(--line); background: transparent; color: var(--muted);
+    font: inherit; padding: 10px; border-radius: 12px; cursor: pointer;
   }
-  .add:hover { border-color: var(--accent); color: var(--accent); }
-  .total-row { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
+  .add:hover { color: var(--ink); border-color: var(--muted); }
+  .total { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; }
 
-  .result h2 { margin-bottom: 14px; }
-  .bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--line); margin-bottom: 14px; }
-  .bar div { transition: width .3s ease; }
-  .bar .ba { background: var(--a); }
-  .bar .bb { background: var(--b); }
-  .shares { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .share { border-radius: 12px; padding: 12px; text-align: center; }
-  .share.a { background: var(--a-soft); }
-  .share.b { background: var(--b-soft); }
-  .share .name { font-size: .85rem; color: var(--sub); }
-  .share .amount { font-size: 1.45rem; font-weight: 700; letter-spacing: .02em; }
-  .share.a .amount { color: #b8603f; }
-  .share.b .amount { color: #4a8068; }
-  .share .meta { font-size: .78rem; color: var(--sub); }
-  .note {
-    margin-top: 14px; background: #fdf8f1; border-radius: 12px; padding: 12px 14px;
-    font-size: .9rem; color: var(--ink);
-  }
-  .note strong { color: var(--accent); }
-  .hint { font-size: .8rem; color: var(--sub); margin: -4px 0 12px; }
-  .only1, .only2 { display: none; }
-  .mode1 .only1, .mode2 .only2 { display: block; }
-  footer { text-align: center; color: var(--sub); font-size: .78rem; margin-top: 8px; }
-  .reset { border: 0; background: none; color: var(--sub); text-decoration: underline; font: inherit; cursor: pointer; }
-
-  @media (max-width: 480px) {
-    .wrap { padding-top: 18px; }
-    .item { grid-template-columns: 1fr 104px 28px; gap: 6px; }
-    .mode2 .item { grid-template-columns: 1fr 96px 28px; grid-template-areas: "n m d" "w w w"; }
-    .mode2 .item .iname { grid-area: n; }
-    .mode2 .item .yen { grid-area: m; }
-    .mode2 .item select { grid-area: w; }
-    .mode2 .item .del { grid-area: d; }
-    .mode2 .items { gap: 14px; }
-    .del { width: 28px; }
-    .share .amount { font-size: 1.25rem; }
-  }
+  .bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--line); margin: 6px 0 14px; }
+  .bar span { height: 100%; transition: width .4s ease; }
+  .bar .a { background: var(--a); } .bar .b { background: var(--b); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .res { border-radius: 14px; padding: 12px; text-align: center; }
+  .res.a { background: var(--a-soft); } .res.b { background: var(--b-soft); }
+  .res .who { font-size: 13px; font-weight: 700; }
+  .res .amt { font-size: 24px; font-weight: 800; letter-spacing: .01em; }
+  .res .sub { font-size: 12px; color: var(--muted); }
+  .note { margin-top: 12px; background: var(--both-soft); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+  .note b { font-size: 15px; }
+  .breakdown { margin-top: 12px; font-size: 13px; }
+  .breakdown summary { cursor: pointer; color: var(--muted); }
+  .breakdown table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .breakdown td { padding: 5px 2px; border-bottom: 1px solid var(--line); }
+  .breakdown td:not(:first-child) { text-align: right; white-space: nowrap; }
+  .seg { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .seg span { font-size: 12px; color: var(--muted); align-self: center; }
+  .seg button { border: 1.5px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { border-color: var(--both); color: var(--ink); background: var(--both-soft); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  footer button { border: 0; background: none; color: var(--muted); text-decoration: underline; font: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
-<div class="wrap mode1" id="app">
+<div class="wrap" id="app">
   <header>
-    <h1>ふたりの<span>生活費</span></h1>
-    <p>同棲カップルのための、やさしい分担シミュレーター</p>
+    <div class="logo">🏠</div>
+    <h1>ふたりの生活費</h1>
+    <p>同棲カップルのための分担シミュレーター</p>
   </header>
 
-  <div class="tabs" role="tablist">
-    <button class="active" data-mode="1">収入比で分ける</button>
-    <button data-mode="2">項目ごとに分ける</button>
+  <div class="tabs">
+    <button data-mode="1">💰 収入比で按分</button>
+    <button data-mode="2">🧺 項目ごとに担当</button>
   </div>
 
   <section class="card">
-    <h2><span class="num">1</span>ふたりのこと</h2>
+    <h2>👫 ふたり</h2>
     <div class="people">
       <div class="person a">
-        <label class="field">名前<input id="nameA" type="text"></label>
-        <label class="field only1">月の手取り
-          <div class="yen"><input id="incomeA" type="number" inputmode="numeric" min="0" step="1000"></div>
-        </label>
+        <label>なまえ</label>
+        <input id="nameA" maxlength="10">
+        <div class="income"><label>手取り月収</label><div class="yen"><input id="incA" inputmode="numeric"></div></div>
       </div>
       <div class="person b">
-        <label class="field">名前<input id="nameB" type="text"></label>
-        <label class="field only1">月の手取り
-          <div class="yen"><input id="incomeB" type="number" inputmode="numeric" min="0" step="1000"></div>
-        </label>
+        <label>なまえ</label>
+        <input id="nameB" maxlength="10">
+        <div class="income"><label>手取り月収</label><div class="yen"><input id="incB" inputmode="numeric"></div></div>
       </div>
     </div>
   </section>
 
   <section class="card">
-    <h2><span class="num">2</span>毎月の生活費</h2>
-    <p class="hint only2">それぞれの項目を、誰が払うか選んでください。</p>
+    <h2>📝 毎月の生活費</h2>
+    <p class="hint" id="itemHint"></p>
     <div class="items" id="items"></div>
-    <button class="add" id="addItem">＋ 項目を追加</button>
-    <div class="total-row"><span>合計</span><span id="total">0円</span></div>
+    <button class="add" id="add">＋ 項目を追加</button>
+    <div class="total"><span>合計</span><span id="total">¥0</span></div>
   </section>
 
-  <section class="card result">
-    <h2><span class="num">3</span>分担の結果</h2>
-    <div class="bar"><div class="ba" id="barA"></div><div class="bb" id="barB"></div></div>
-    <div class="shares">
-      <div class="share a">
-        <div class="name" id="rNameA"></div>
-        <div class="amount" id="rAmountA">0円</div>
-        <div class="meta" id="rMetaA"></div>
-      </div>
-      <div class="share b">
-        <div class="name" id="rNameB"></div>
-        <div class="amount" id="rAmountB">0円</div>
-        <div class="meta" id="rMetaB"></div>
-      </div>
-    </div>
-    <div class="note" id="note"></div>
-  </section>
+  <section class="card" id="result"></section>
 
-  <footer>入力内容はこのブラウザに自動保存されます ・ <button class="reset" id="reset">初期値に戻す</button></footer>
+  <footer>入力内容はこの端末のブラウザに保存されます · <button id="reset">初期状態に戻す</button></footer>
 </div>
 
 <script>
-(function () {
-  const KEY = "seikatsuhi-tool-v1";
-  const defaults = () => ({
-    mode: 1,
-    nameA: "あおい", nameB: "ひなた",
-    incomeA: 280000, incomeB: 220000,
-    items: [
-      { name: "家賃", amount: 120000, who: "a" },
-      { name: "食費", amount: 50000, who: "b" },
-      { name: "光熱費", amount: 15000, who: "b" },
-      { name: "通信費", amount: 8000, who: "a" },
-      { name: "日用品", amount: 8000, who: "half" },
-      { name: "サブスク", amount: 3000, who: "half" },
-    ],
+const DEFAULT = {
+  mode: 1,
+  nameA: "あなた", nameB: "パートナー",
+  incA: 300000, incB: 200000,
+  target: "equal",
+  items: [
+    { name: "家賃", amount: 100000, owner: "a" },
+    { name: "食費", amount: 50000, owner: "b" },
+    { name: "光熱費", amount: 15000, owner: "b" },
+    { name: "通信費（Wi-Fi）", amount: 5000, owner: "a" },
+    { name: "日用品", amount: 10000, owner: "both" },
+  ],
+};
+const KEY = "futari-seikatsuhi-v1";
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { S = null; }
+if (!S || !Array.isArray(S.items)) S = structuredClone(DEFAULT);
+
+const $ = (id) => document.getElementById(id);
+const yen = (n) => "¥" + Math.round(n).toLocaleString("ja-JP");
+const num = (v) => { const n = Number(String(v).replace(/[^\d]/g, "")); return isFinite(n) ? n : 0; };
+const fmtInput = (n) => (n ? Number(n).toLocaleString("ja-JP") : "");
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nA = () => S.nameA || "Aさん", nB = () => S.nameB || "Bさん";
+
+function bindMoney(el, get, set) {
+  el.value = fmtInput(get());
+  el.addEventListener("input", () => {
+    const n = num(el.value); set(n);
+    const pos = el.value.length - el.selectionStart;
+    el.value = fmtInput(n);
+    const p = Math.max(0, el.value.length - pos); el.setSelectionRange(p, p);
+    save(); renderResult();
   });
+}
 
-  let state;
-  try { state = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch (e) { state = defaults(); }
+function renderItems() {
+  const box = $("items");
+  box.innerHTML = "";
+  S.items.forEach((it, i) => {
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = `
+      <input class="n" value="${esc(it.name)}" placeholder="項目名" maxlength="20">
+      <div class="yen"><input class="m" inputmode="numeric" placeholder="0"></div>
+      <button class="x" title="削除" aria-label="削除">×</button>
+      <div class="owner">
+        <button class="a ${it.owner === "a" ? "on" : ""}" data-o="a">${esc(nA())}</button>
+        <button class="both ${it.owner === "both" ? "on" : ""}" data-o="both">ふたりで折半</button>
+        <button class="b ${it.owner === "b" ? "on" : ""}" data-o="b">${esc(nB())}</button>
+      </div>`;
+    row.querySelector(".n").addEventListener("input", (e) => { it.name = e.target.value; save(); renderResult(); });
+    bindMoney(row.querySelector(".m"), () => it.amount, (n) => (it.amount = n));
+    row.querySelector(".x").addEventListener("click", () => { S.items.splice(i, 1); save(); renderItems(); renderResult(); });
+    row.querySelectorAll(".owner button").forEach((b) =>
+      b.addEventListener("click", () => { it.owner = b.dataset.o; save(); renderItems(); renderResult(); }));
+    box.appendChild(row);
+  });
+}
 
-  const $ = (id) => document.getElementById(id);
-  const app = $("app");
-  const yen = (n) => Math.round(n).toLocaleString("ja-JP") + "円";
-  const num = (v) => Math.max(0, Number(v) || 0);
+function totals() { return S.items.reduce((s, it) => s + (it.amount || 0), 0); }
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function renderResult() {
+  const total = totals();
+  $("total").textContent = yen(total);
+  const r = $("result");
 
-  function renderItems() {
-    const box = $("items");
-    box.innerHTML = "";
-    state.items.forEach((it, i) => {
-      const row = document.createElement("div");
-      row.className = "item";
-      row.innerHTML = `
-        <input class="iname" type="text" placeholder="項目名" aria-label="項目名">
-        <div class="yen"><input class="iamount" type="number" inputmode="numeric" min="0" step="500" aria-label="金額"></div>
-        <select aria-label="担当">
-          <option value="a"></option><option value="b"></option><option value="half">ふたりで折半</option>
-        </select>
-        <button class="del" aria-label="削除">×</button>`;
-      const [nameI, amtI, sel, del] = [row.querySelector(".iname"), row.querySelector(".iamount"), row.querySelector("select"), row.querySelector(".del")];
-      nameI.value = it.name;
-      amtI.value = it.amount || "";
-      sel.value = it.who;
-      nameI.oninput = () => { it.name = nameI.value; save(); };
-      amtI.oninput = () => { it.amount = num(amtI.value); update(); };
-      sel.onchange = () => { it.who = sel.value; update(); };
-      del.onclick = () => { state.items.splice(i, 1); renderItems(); update(); };
-      box.appendChild(row);
+  if (S.mode === 1) {
+    const sum = S.incA + S.incB;
+    const ra = sum ? S.incA / sum : 0.5, rb = 1 - ra;
+    const pa = total * ra, pb = total * rb;
+    const leftA = S.incA - pa, leftB = S.incB - pb;
+    const rows = S.items.map((it) => `<tr><td>${esc(it.name || "（無題）")}</td><td>${yen(it.amount * ra)}</td><td>${yen(it.amount * rb)}</td></tr>`).join("");
+    r.innerHTML = `
+      <h2>✨ 分担結果</h2>
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span>${esc(nA())} ${(ra * 100).toFixed(1)}%</span><span>${esc(nB())} ${(rb * 100).toFixed(1)}%</span>
+      </div>
+      <div class="bar"><span class="a" style="width:${ra * 100}%"></span><span class="b" style="width:${rb * 100}%"></span></div>
+      <div class="result-grid">
+        <div class="res a"><div class="who">${esc(nA())}</div><div class="amt">${yen(pa)}</div><div class="sub">のこり ${yen(leftA)}</div></div>
+        <div class="res b"><div class="who">${esc(nB())}</div><div class="amt">${yen(pb)}</div><div class="sub">のこり ${yen(leftB)}</div></div>
+      </div>
+      <div class="note">${sum ? `どちらも手取りの <b>${(total / sum * 100).toFixed(1)}%</b> を生活費に出す計算です。負担感が同じになるので、収入差があっても公平です。` : "月収を入力すると、収入比で按分します。"}
+      ${sum && total > sum ? "<br>⚠️ 生活費がふたりの収入合計を超えています。" : ""}</div>
+      <details class="breakdown"><summary>項目ごとの内訳を見る</summary>
+        <table><tr><td></td><td><b>${esc(nA())}</b></td><td><b>${esc(nB())}</b></td></tr>${rows}</table>
+      </details>`;
+  } else {
+    let pa = 0, pb = 0;
+    S.items.forEach((it) => {
+      if (it.owner === "a") pa += it.amount;
+      else if (it.owner === "b") pb += it.amount;
+      else { pa += it.amount / 2; pb += it.amount / 2; }
     });
-    updateNames();
-  }
-
-  function updateNames() {
-    const a = state.nameA || "Aさん", b = state.nameB || "Bさん";
-    document.querySelectorAll(".item select").forEach((sel) => {
-      sel.options[0].textContent = a;
-      sel.options[1].textContent = b;
-      sel.className = "who-" + sel.value;
-    });
-    $("rNameA").textContent = a;
-    $("rNameB").textContent = b;
-  }
-
-  function update() {
-    const a = state.nameA || "Aさん", b = state.nameB || "Bさん";
-    const total = state.items.reduce((s, it) => s + num(it.amount), 0);
-    $("total").textContent = yen(total);
-    updateNames();
-
-    let payA, payB, metaA, metaB, note;
-    if (state.mode === 1) {
-      const iA = num(state.incomeA), iB = num(state.incomeB), sum = iA + iB;
-      const rA = sum ? iA / sum : 0.5;
-      payA = total * rA; payB = total - payA;
-      const pct = (r) => (r * 100).toFixed(1) + "%";
-      metaA = `収入比 ${pct(rA)}`;
-      metaB = `収入比 ${pct(1 - rA)}`;
-      const leftA = iA - payA, leftB = iB - payB;
-      note = sum
-        ? `支払い後に手元に残るお金は、${a}が <strong>${yen(leftA)}</strong>、${b}が <strong>${yen(leftB)}</strong>。` +
-          `収入に対する負担率はどちらも <strong>${pct(total / sum)}</strong> で公平です。`
-        : `手取りを入力すると、収入の比率で按分します（未入力のあいだは折半で計算しています）。`;
-    } else {
-      let paidA = 0, paidB = 0, half = 0;
-      state.items.forEach((it) => {
-        const v = num(it.amount);
-        if (it.who === "a") paidA += v; else if (it.who === "b") paidB += v; else half += v;
-      });
-      payA = paidA + half / 2; payB = paidB + half / 2;
-      metaA = total ? `全体の ${(payA / total * 100).toFixed(1)}%` : "";
-      metaB = total ? `全体の ${(payB / total * 100).toFixed(1)}%` : "";
-      const diff = Math.abs(payA - payB);
-      if (!total) note = "金額を入力すると、ふたりの負担額を計算します。";
-      else if (diff < 1) note = "ふたりの負担額はぴったり同じです 🌿";
-      else {
-        const more = payA > payB ? a : b, less = payA > payB ? b : a;
-        note = `${more}のほうが <strong>${yen(diff)}</strong> 多く負担しています。` +
-          `ちょうど半分ずつにしたいなら、${less}から${more}へ毎月 <strong>${yen(diff / 2)}</strong> 渡すと同じ額になります。`;
-      }
+    const sum = S.incA + S.incB;
+    const ratioA = S.target === "income" && sum ? S.incA / sum : 0.5;
+    const fairA = total * ratioA;
+    const diff = pa - fairA; // >0: A pays too much → B pays A
+    const ra = total ? pa / total : 0.5, rb = 1 - ra;
+    const targetLabel = S.target === "income" ? "収入比" : "折半";
+    let msg;
+    if (!total) msg = "生活費を入力してください。";
+    else if (Math.abs(diff) < 1) msg = `ぴったり${targetLabel}になっています 🎉`;
+    else {
+      const from = diff > 0 ? nB() : nA(), to = diff > 0 ? nA() : nB();
+      msg = `${targetLabel}にするなら、<b>${esc(from)}</b> → <b>${esc(to)}</b> へ毎月 <b>${yen(Math.abs(diff))}</b> 渡すと平等です。`;
     }
-
-    $("rAmountA").textContent = yen(payA);
-    $("rAmountB").textContent = yen(payB);
-    $("rMetaA").textContent = metaA;
-    $("rMetaB").textContent = metaB;
-    const wA = total ? payA / total * 100 : 50;
-    $("barA").style.width = wA + "%";
-    $("barB").style.width = (100 - wA) + "%";
-    $("note").innerHTML = note;
-    save();
+    r.innerHTML = `
+      <h2>✨ 担当した結果</h2>
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span>${esc(nA())} ${(ra * 100).toFixed(1)}%</span><span>${esc(nB())} ${(rb * 100).toFixed(1)}%</span>
+      </div>
+      <div class="bar"><span class="a" style="width:${ra * 100}%"></span><span class="b" style="width:${rb * 100}%"></span></div>
+      <div class="result-grid">
+        <div class="res a"><div class="who">${esc(nA())}</div><div class="amt">${yen(pa)}</div><div class="sub">${S.items.filter(i => i.owner === "a").length}項目＋折半分</div></div>
+        <div class="res b"><div class="who">${esc(nB())}</div><div class="amt">${yen(pb)}</div><div class="sub">${S.items.filter(i => i.owner === "b").length}項目＋折半分</div></div>
+      </div>
+      <div class="note">${msg}</div>
+      <div class="seg"><span>精算の基準：</span>
+        <button data-t="equal" class="${S.target === "equal" ? "on" : ""}">折半</button>
+        <button data-t="income" class="${S.target === "income" ? "on" : ""}">収入比${sum ? `（${Math.round(S.incA / sum * 100)}:${Math.round(S.incB / sum * 100)}）` : ""}</button>
+      </div>`;
+    r.querySelectorAll(".seg button").forEach((b) =>
+      b.addEventListener("click", () => { S.target = b.dataset.t; save(); renderResult(); }));
   }
+}
 
-  function setMode(m) {
-    state.mode = m;
-    app.classList.toggle("mode1", m === 1);
-    app.classList.toggle("mode2", m === 2);
-    document.querySelectorAll(".tabs button").forEach((btn) => btn.classList.toggle("active", Number(btn.dataset.mode) === m));
-    update();
-  }
+function setMode(m) {
+  S.mode = m; save();
+  const app = $("app");
+  app.classList.toggle("mode1", m === 1);
+  app.classList.toggle("mode2", m === 2);
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", Number(b.dataset.mode) === m));
+  $("itemHint").textContent = m === 1
+    ? "ふたりで払う生活費の合計を、月収の比率で分けます。"
+    : "項目ごとに、誰が払うかをタップで選んでください。";
+  renderResult();
+}
 
-  function bindInputs() {
-    ["nameA", "nameB"].forEach((k) => { $(k).value = state[k]; $(k).oninput = () => { state[k] = $(k).value; update(); }; });
-    ["incomeA", "incomeB"].forEach((k) => { $(k).value = state[k] || ""; $(k).oninput = () => { state[k] = num($(k).value); update(); }; });
-  }
-
-  document.querySelectorAll(".tabs button").forEach((btn) => btn.onclick = () => setMode(Number(btn.dataset.mode)));
-  $("addItem").onclick = () => {
-    state.items.push({ name: "", amount: 0, who: "half" });
-    renderItems(); update();
-    const inputs = document.querySelectorAll(".iname");
-    inputs[inputs.length - 1].focus();
-  };
-  $("reset").onclick = () => { state = defaults(); bindInputs(); renderItems(); setMode(1); };
-
-  bindInputs();
+function init() {
+  $("nameA").value = S.nameA; $("nameB").value = S.nameB;
+  ["A", "B"].forEach((k) => {
+    $("name" + k).addEventListener("input", (e) => { S["name" + k] = e.target.value; save(); renderItems(); renderResult(); });
+    bindMoney($("inc" + k), () => S["inc" + k], (n) => (S["inc" + k] = n));
+  });
+  $("add").addEventListener("click", () => {
+    S.items.push({ name: "", amount: 0, owner: "both" }); save(); renderItems(); renderResult();
+    const ins = document.querySelectorAll("#items .n"); ins[ins.length - 1].focus();
+  });
+  $("reset").addEventListener("click", () => {
+    if (!confirm("入力内容をリセットしますか？")) return;
+    S = structuredClone(DEFAULT); save(); location.reload();
+  });
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => setMode(Number(b.dataset.mode))));
   renderItems();
-  setMode(state.mode === 2 ? 2 : 1);
-})();
+  setMode(S.mode);
+}
+init();
 </script>
 </body>
 </html>
